@@ -17,150 +17,181 @@
 | Framework | Next.js (App Router) | Fullstack, SSR/SSG, API routes, un solo proyecto |
 | Lenguaje | TypeScript | Type safety en todo el proyecto |
 | DB | PostgreSQL | Relacional, robusto, multi-tenant con schemas |
-| ORM | Prisma o Drizzle | Type-safe, migraciones, compatible con PostgreSQL |
+| ORM | Drizzle | Type-safe nativo TypeScript, ligero, queries SQL directas, mejor para multi-tenant |
 | Auth | Auth.js (NextAuth) | Multi-tenant, roles (superadmin, dueno, cocina, etc.) |
-| IA | API de Anthropic (Claude) | Analisis de resenas, chatbot, generacion de contenido, ofertas |
-| Pagos | Stripe o Redsys (pendiente decidir) | PCI DSS lo gestiona el proveedor |
-| Email | Resend o SendGrid | Ofertas automaticas, transaccionales |
-| WhatsApp | Twilio o 360dialog (pendiente decidir) | BSP para WhatsApp Business API |
-| Storage | S3 / Cloudflare R2 | Fotos, videos, assets |
-| Hosting | Servidor propio (UE) | RGPD compliance, control total |
-| Cola de tareas | Inngest o BullMQ | Trabajos pesados de IA en background |
-| Tablet | PWA o React Native (pendiente decidir) | Depende del metodo de pago elegido |
+| IA (texto) | OpenAI (GPT) | Analisis de resenas, chatbot, generacion de contenido, ofertas |
+| IA (imagenes) | Freepik API | Upscaling, retoque, background removal para fotos del negocio (Plan Pro). Empresa espanola, facilita RGPD |
+| IA (video) | Pendiente (Fase 2) | Evaluar Runway, Synthesia u otro cuando se desarrolle el Plan Pro |
+| Pagos | Stripe (principal) + Redsys (solo Premium, 190 EUR+IVA) | PCI DSS lo gestiona el proveedor. Stripe Terminal con Tap to Pay inicialmente, Stripe Reader S710 mas adelante |
+| Email | SendGrid | Ofertas automaticas, transaccionales. Ya conocido por el equipo |
+| WhatsApp | Twilio | BSP para WhatsApp Business API. Ya usado en otros proyectos |
+| Storage | Cloudflare R2 | Fotos, videos, assets. Compatible con S3, sin costes de egress |
+| Monorepo | Turborepo | Gestiona apps/web + apps/tablet + packages compartidos |
+| Hosting | Hetzner (UE) | RGPD compliance, control total. Migrar a AWS cuando se superen ~100-150 clientes |
+| Cola de tareas | BullMQ + Redis | Trabajos pesados de IA en background. Sin dependencia externa, control total en servidor propio |
+| Tablet | React Native | Tap to Pay requiere SDK nativo. Tablet incluida en pack Premium. Android e iPad. Impresora termica incluida, sin cajon de dinero |
 
 ---
 
-## 3. Estructura del Proyecto
+## 3. Estructura del Proyecto (Monorepo con Turborepo)
 
 ```
-/app
-  /(public)                        → Parte publica
-    /page.tsx                         Landing
-    /pricing/page.tsx                 Planes y precios
-    /login/page.tsx                   Login
-    /register/page.tsx                Registro
+/apps
+  /web                             → Next.js (dashboard + landing + admin + API)
+    /app
+      /(public)                        → Parte publica
+        /page.tsx                         Landing
+        /pricing/page.tsx                 Planes y precios
+        /login/page.tsx                   Login
+        /register/page.tsx                Registro
 
-  /(dashboard)                     → Panel del cliente (restaurante/hotel)
-    /layout.tsx                       Layout con sidebar, auth check, tenant context
-    /page.tsx                         Dashboard principal / resumen
-    /resenas/                         Modulo de resenas
-      /page.tsx                         Lista de resenas + analisis
-      /components/                      Componentes UI del modulo
-      /actions.ts                       Server actions
-    /reservas/                        Modulo de reservas
-      /page.tsx
-      /components/
-      /actions.ts
-    /marketing/                       Modulo de marketing
-      /page.tsx
-      /components/
-      /actions.ts
-    /cocina/                          Modulo de cocina
-      /page.tsx
-      /components/
-      /actions.ts
-    /pagos/                           Modulo de pagos/facturacion
-      /page.tsx
-      /components/
-      /actions.ts
-    /comunicaciones/                  Modulo de email, WhatsApp, chatbots
-      /page.tsx
-      /components/
-      /actions.ts
-    /analytics/                       Modulo de metricas
-      /page.tsx
-      /components/
-      /actions.ts
-    /encuestas/                       Modulo de encuestas
-      /page.tsx
-      /components/
-      /actions.ts
-    /configuracion/                   Config del negocio, perfil, equipo
-      /page.tsx
-      /components/
-      /actions.ts
+      /(dashboard)                     → Panel del cliente (restaurante/hotel)
+        /layout.tsx                       Layout con sidebar, auth check, tenant context
+        /page.tsx                         Dashboard principal / resumen
+        /resenas/                         Modulo de resenas
+          /page.tsx                         Lista de resenas + analisis
+          /components/                      Componentes UI del modulo
+          /actions.ts                       Server actions
+        /reservas/                        Modulo de reservas
+          /page.tsx
+          /components/
+          /actions.ts
+        /marketing/                       Modulo de marketing (Plan Pro)
+          /page.tsx
+          /components/
+          /actions.ts
+        /cocina/                          Modulo de cocina (Plan Premium)
+          /page.tsx
+          /components/
+          /actions.ts
+        /pagos/                           Modulo de pagos/facturacion (Plan Premium)
+          /page.tsx
+          /components/
+          /actions.ts
+        /comunicaciones/                  Modulo de email, WhatsApp, chatbots
+          /page.tsx
+          /components/
+          /actions.ts
+        /analytics/                       Modulo de metricas
+          /page.tsx
+          /components/
+          /actions.ts
+        /encuestas/                       Modulo de encuestas (Plan Premium)
+          /page.tsx
+          /components/
+          /actions.ts
+        /configuracion/                   Config del negocio, perfil, equipo
+          /page.tsx
+          /components/
+          /actions.ts
 
-  /(admin)                         → Panel superadmin (solo nosotros)
-    /layout.tsx                       Layout admin, check rol superadmin
-    /page.tsx                         Dashboard admin
-    /clientes/page.tsx                Gestion de tenants
-    /suscripciones/page.tsx           Estado de suscripciones, planes
-    /facturacion/page.tsx             Ingresos, MRR, churn
-    /uso-ia/page.tsx                  Tokens consumidos por cliente, costes
-    /metricas/page.tsx                Metricas globales del SaaS
-    /soporte/page.tsx                 Tickets, incidencias
-    /configuracion/page.tsx           Planes, precios, limites, feature flags
+      /(admin)                         → Panel superadmin (solo nosotros)
+        /layout.tsx                       Layout admin, check rol superadmin
+        /page.tsx                         Dashboard admin
+        /clientes/page.tsx                Gestion de tenants
+        /suscripciones/page.tsx           Estado de suscripciones, planes
+        /facturacion/page.tsx             Ingresos, MRR, churn
+        /uso-ia/page.tsx                  Tokens consumidos por cliente, costes
+        /metricas/page.tsx                Metricas globales del SaaS
+        /soporte/page.tsx                 Tickets, incidencias
+        /configuracion/page.tsx           Planes, precios, limites, feature flags
 
-  /api                             → API routes
-    /resenas/
-    /reservas/
-    /marketing/
-    /cocina/
-    /pagos/
-    /comunicaciones/
-    /analytics/
-    /encuestas/
-    /webhooks/                        Callbacks de Stripe, WhatsApp, Google, etc.
+      /api                             → API routes (sirven a web y tablet)
+        /resenas/
+        /reservas/
+        /marketing/
+        /cocina/
+        /pagos/
+        /comunicaciones/
+        /analytics/
+        /encuestas/
+        /webhooks/                        Callbacks de Stripe, WhatsApp, Google, etc.
 
-/lib                               → Logica compartida
-  /ai/                               Logica de IA por modulo
-    /client.ts                          Cliente Anthropic (configuracion comun)
-    /resenas.ts                         Prompts y funciones IA para resenas
-    /marketing.ts                       Prompts y funciones IA para marketing
-    /chatbot.ts                         Prompts y funciones IA para chatbot
-    /ofertas.ts                         Prompts y funciones IA para ofertas
-  /db/                                Base de datos
-    /schema.prisma                      Schema de Prisma (o schema Drizzle)
-    /queries/                           Queries reutilizables por modulo
+    /components                        → Componentes UI de la web
+      /ui/                                Botones, inputs, modals, tablas, etc.
+      /layout/                            Sidebar, header, navigation
+      /charts/                            Graficos para analytics
+
+    /middleware.ts                     → Middleware de Next.js (auth, tenant, roles)
+
+  /tablet                          → React Native (comandas + cobro + encuestas) - Solo Plan Premium, Fase 3
+    /src
+      /screens/
+        /comandas/                        Toma de pedidos
+        /cobro/                           Stripe Tap to Pay / Reader S710
+        /encuestas/                       Encuestas al cliente antes de pagar
+      /components/                      Componentes UI de la tablet
+      /services/
+        /api.ts                           Cliente HTTP para consumir API de /apps/web
+        /stripe-terminal.ts               SDK Stripe Terminal (Tap to Pay)
+        /printer.ts                       Conexion con impresora termica
+
+/packages
+  /shared                          → Codigo compartido entre web y tablet
+    /types/                            Tipos TypeScript compartidos
+    /validators/                       Validaciones (zod schemas) compartidas
+    /constants/                        Constantes (roles, planes, limites, etc.)
+
+  /db                              → Base de datos (compartida)
+    /schema.ts                         Schema de Drizzle
+    /queries/                          Queries reutilizables por modulo
       /resenas.ts
       /reservas.ts
       /cocina.ts
       /pagos.ts
       /...
-  /services/                          Logica de negocio (no IA)
+
+  /services                       → Logica de negocio (compartida)
     /resenas.ts
     /reservas.ts
     /cocina.ts
     /pagos.ts
     /suscripciones.ts
     /...
-  /integrations/                      APIs externas
-    /google-business.ts                 Google Business Profile API
-    /tripadvisor.ts                     TripAdvisor API
-    /booking.ts                         Booking API
-    /stripe.ts                          Stripe / pasarela de pagos
-    /whatsapp.ts                        WhatsApp Business API
-    /social/                            Redes sociales
-      /meta.ts                            Facebook + Instagram
+
+  /ai                             → Logica de IA por modulo
+    /openai-client.ts                 Cliente OpenAI (configuracion comun) - texto
+    /freepik-client.ts                Cliente Freepik API (configuracion comun) - imagenes (Plan Pro)
+    /resenas.ts                       Prompts y funciones IA para resenas [OpenAI]
+    /marketing.ts                     Prompts y funciones IA para marketing [OpenAI]
+    /imagenes.ts                      Upscaling, retoque, background removal [Freepik]
+    /chatbot.ts                       Prompts y funciones IA para chatbot [OpenAI]
+    /ofertas.ts                       Prompts y funciones IA para ofertas [OpenAI]
+
+  /integrations                    → APIs externas
+    /google-business.ts               Google Business Profile API
+    /stripe.ts                        Stripe / pasarela de pagos
+    /whatsapp.ts                      WhatsApp Business API (Twilio)
+    /social/                          Redes sociales (Plan Pro)
+      /meta.ts                          Facebook + Instagram
       /tiktok.ts
       /youtube.ts
-  /auth/                              Configuracion de auth, roles, permisos
-  /utils/                             Utilidades generales
 
-/components                        → Componentes UI compartidos
-  /ui/                                Botones, inputs, modals, tablas, etc.
-  /layout/                            Sidebar, header, navigation
-  /charts/                            Graficos para analytics
+  /auth                           → Configuracion de auth, roles, permisos
 
-/middleware.ts                     → Middleware de Next.js (auth, tenant, roles)
+turbo.json                         → Configuracion de Turborepo
 ```
+
+**Para el MVP (Fase 1)** solo se desarrolla `/apps/web`. La tablet (`/apps/tablet`) es Fase 3 (meses 12-18+).
 
 ---
 
 ## 4. Logica de IA
 
-Un solo cliente compartido, cada modulo con sus prompts y funciones:
+Tres proveedores separados por especialidad:
 
 ```
-/lib/ai/
-  client.ts          → Conexion con Anthropic (API key, config)
-  resenas.ts         → analizarResena(), generarRespuesta()
-  marketing.ts       → generarPostInstagram(), optimizarTexto(), generarDescripcion()
-  chatbot.ts         → responderCliente()
-  ofertas.ts         → sugerirOferta(), calcularRentabilidad()
+/packages/ai/
+  openai-client.ts   → Conexion con OpenAI (API key, config) - texto
+  freepik-client.ts  → Conexion con Freepik API (API key, config) - imagenes (Plan Pro)
+  resenas.ts         → analizarResena(), generarRespuesta() [OpenAI]
+  marketing.ts       → generarPostInstagram(), optimizarTexto(), generarDescripcion() [OpenAI]
+  imagenes.ts        → upscaleImagen(), quitarFondo(), mejorarFoto() [Freepik]
+  chatbot.ts         → responderCliente() [OpenAI]
+  ofertas.ts         → sugerirOferta(), calcularRentabilidad() [OpenAI]
 ```
 
-Cada funcion de IA recibe datos y devuelve resultados estructurados. Los prompts estan dentro de cada fichero. Si se cambia de proveedor de IA, solo se toca `client.ts`.
+Cada funcion de IA recibe datos y devuelve resultados estructurados. Los prompts estan dentro de cada fichero. Video se anadira en Fase 2 con proveedor por decidir (Runway, Synthesia u otro).
 
 ---
 
@@ -174,35 +205,24 @@ Cada restaurante/hotel es un **tenant**. Estrategia: **una DB con tenant_id en c
 
 ---
 
-## 6. Roles (pendiente de confirmar)
+## 6. Roles (confirmados)
 
-Roles posibles por tenant:
-
-| Rol | Acceso |
-|---|---|
-| `superadmin` | Panel admin. Solo nosotros. |
-| `owner` | Todo el dashboard del tenant |
-| `manager` | Todo menos facturacion/config |
-| `waiter` | Comandas, encuestas |
-| `bar` | Comandas de barra |
-| `kitchen` | Solo modulo cocina |
-| `readonly` | Solo ve metricas |
-
-Pendiente: confirmar que roles exactos y si dependen del plan contratado.
-
----
-
-## 7. Decisiones Pendientes (afectan al stack)
-
-| Decision | Opciones | Impacto |
+| Rol | Acceso | Plan |
 |---|---|---|
-| ORM | Prisma vs Drizzle | Prisma mas maduro, Drizzle mas ligero |
-| Tablet | PWA vs React Native | Depende del metodo de pago (QR = PWA, NFC/Bluetooth = nativa) |
-| Pasarela pagos | Stripe vs Redsys vs ambas | Stripe mas facil de integrar, Redsys mas comun en Espana |
-| WhatsApp BSP | Twilio vs 360dialog | Twilio mas completo, 360dialog mas barato |
-| Cola de tareas | Inngest vs BullMQ | Inngest serverless-friendly, BullMQ necesita Redis |
-| Proveedor IA | Solo Anthropic, solo OpenAI, o ambos | Afecta a costes y capacidades por modulo |
+| `superadmin` | Panel admin. Solo el equipo del SaaS. | Interno |
+| `owner` | Control total del dashboard del tenant | Todos |
+| `manager` | Control total del dashboard del tenant | Todos |
+| `kitchen` | Solo modulo cocina. No ve nada mas. | Solo Premium |
+| `bar_room` | Solo area de sala/barra (comandas). No ve nada mas. | Solo Premium |
+
+En Plan Basico y Pro solo tienen acceso owner y manager.
 
 ---
 
-*Documento tecnico de referencia. Se actualizara conforme se resuelvan las decisiones pendientes.*
+## 7. Nota
+
+Todas las decisiones tecnicas han sido resueltas. No quedan pendientes de stack.
+
+---
+
+*Documento tecnico de referencia. Ultima actualizacion: abril 2026.*

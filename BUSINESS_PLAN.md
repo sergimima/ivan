@@ -41,7 +41,7 @@ Incluye todo el Plan Basico mas:
 | Generacion de videos | Para Google Business, Facebook, Instagram, TikTok, YouTube |
 | Marketing automatico con IA | Planificacion y publicacion de contenido |
 
-### PLAN PREMIUM - 250/300 EUR/mes
+### PLAN PREMIUM - 300 EUR/mes (anual: 3.400 EUR, ahorro de 200 EUR)
 
 **Target:** Negocios profesionales que quieren la solucion 360 completa.
 
@@ -201,25 +201,97 @@ Incluye todo el Plan Pro mas:
 
 ---
 
-## 6. Recomendacion de Estrategia de Lanzamiento
+## 6. Costes Operativos y Margen por Plan
 
-### Fase 1 - MVP (meses 1-6)
+> **Nota:** Precios estimados a abril 2026. Los costes de APIs (especialmente OpenAI) pueden variar. Verificar precios actuales de cada proveedor antes de lanzar.
+
+### 6.1 Costes fijos mensuales (independientes del numero de clientes)
+
+| Concepto | Coste/mes | Notas |
+|---|---|---|
+| Servidor (Hetzner, UE) | 20-40 EUR | VPS con suficiente capacidad para los primeros 100-150 clientes. A partir de ahi, migrar a AWS |
+| Redis (self-hosted) | 0 EUR | Se instala en el mismo servidor |
+| Dominio + SSL | ~2 EUR | Dominio anual prorrateado |
+| Cloudflare R2 (10GB) | <1 EUR | Crece con el numero de clientes |
+| SendGrid (email) | 0-20 EUR | Gratis hasta 3.000 emails/mes, Pro ~20 EUR para 50.000/mes |
+| Google Business Profile API | 0 EUR | Gratuita |
+| **Total fijo** | **~25-65 EUR/mes** | |
+
+### 6.2 Costes variables por cliente/mes (estimacion)
+
+| Concepto | Plan Basico | Plan Pro | Plan Premium |
+|---|---|---|---|
+| OpenAI (analisis resenas + respuestas) | 3-8 EUR | 5-12 EUR | 8-20 EUR |
+| OpenAI (marketing, posts, chatbot) | - | 3-8 EUR | 5-15 EUR |
+| OpenAI (ofertas, chatbot avanzado) | - | - | 5-10 EUR |
+| Freepik API (optimizacion fotos) | - | 3-5 EUR | 3-5 EUR |
+| Twilio WhatsApp (soporte) | - | 5-15 EUR | 10-25 EUR |
+| Twilio WhatsApp (marketing masivo) | - | - | 15-30 EUR |
+| SendGrid (emails marketing) | - | - | 2-5 EUR |
+| Stripe fees (1.5% + 0.25 EUR/tx) | - | - | Variable segun volumen |
+| Cloudflare R2 (storage por cliente) | <0.50 EUR | 1-2 EUR | 2-5 EUR |
+| **Total variable/cliente** | **~4-9 EUR** | **~17-42 EUR** | **~50-115 EUR** |
+
+### 6.3 Margen por cliente/mes
+
+| | Plan Basico (50 EUR) | Plan Pro (100 EUR) | Plan Premium (300 EUR) |
+|---|---|---|---|
+| Ingreso | 50 EUR | 100 EUR | 300 EUR |
+| Coste variable (media) | ~6 EUR | ~30 EUR | ~80 EUR |
+| **Margen bruto** | **~44 EUR (88%)** | **~70 EUR (70%)** | **~220 EUR (73%)** |
+
+### 6.4 Punto de equilibrio (costes fijos + desarrollo)
+
+Considerando solo Fase 1 (MVP, Plan Basico):
+
+| Concepto | |
+|---|---|
+| Coste desarrollo Fase 1 | 6.300 EUR (pago unico) |
+| Costes fijos mensuales | ~40 EUR/mes |
+| Margen por cliente Basico | ~44 EUR/mes |
+| **Clientes para cubrir costes fijos** | **1 cliente** |
+| **Meses para amortizar desarrollo (con 10 clientes)** | **~15 meses** |
+| **Meses para amortizar desarrollo (con 20 clientes)** | **~8 meses** |
+
+> **Conclusion:** El Plan Basico tiene un margen excelente (~88%). Con 10-20 clientes se amortiza el desarrollo en menos de un ano. Los planes Pro y Premium tienen margenes menores por el consumo de APIs, pero el ingreso absoluto es mucho mayor.
+
+### 6.5 Costes de hardware (Plan Premium, pago unico por cliente)
+
+| Concepto | Coste estimado |
+|---|---|
+| Tablet Android (gama media) | 150-250 EUR |
+| Impresora termica Bluetooth | 80-150 EUR |
+| Stripe Reader S710 (futuro) | ~300 EUR |
+| **Total hardware por cliente** | **~230-400 EUR** (sin Reader) |
+
+Este coste se puede repercutir al cliente en el setup fee o incluirlo en el precio del plan anual.
+
+---
+
+## 7. Estrategia de Lanzamiento
+
+### Fase 1 - MVP (~5 semanas)
 
 Lanzar SOLO el **Plan Basico** con:
-- Dashboard con metricas basicas
+- Configuracion servidor (Hetzner UE), dominio, SSL, CI/CD
+- Landing page, pagina de precios, registro y login
+- Dashboard empresarial: datos de empresa, proveedores, agenda, calendario, contabilidad basica
 - Integracion de resenas de Google (via API oficial)
-- Analisis basico con IA
-- Respuestas automaticas a resenas
+- Analisis de resenas con IA (desglose por dia, hora, sentimiento, areas de mejora)
+- Respuestas automaticas a resenas con IA
+- Gestion basica de reservas
+- Panel admin interno (gestion de tenants, suscripciones)
+- Chat web para soporte basico
 
 **Objetivo:** Validar con 5-10 restaurantes reales. Aprender. Iterar.
 
-### Fase 2 - Expansion (meses 6-12)
+### Fase 2 - Expansion (~2.5 semanas, tras validar MVP)
 
 Anadir funcionalidades del **Plan Pro**:
 - Generacion de contenido para redes
 - Optimizacion de fotos y textos
 
-### Fase 3 - Producto Completo (meses 12-18+)
+### Fase 3 - Producto Completo (~7 semanas, tras validar Plan Pro)
 
 Funcionalidades del **Plan Premium**:
 - Tablet + pagos
@@ -233,7 +305,7 @@ Intentar construir todo a la vez es la forma mas comun de fracasar en SaaS. Mejo
 
 ---
 
-## 7. Competencia en Espana (Referencia Rapida)
+## 8. Competencia en Espana (Referencia Rapida)
 
 | Competidor | Enfoque principal | Pricing aproximado |
 |---|---|---|
@@ -248,63 +320,76 @@ Intentar construir todo a la vez es la forma mas comun de fracasar en SaaS. Mejo
 
 ---
 
-## 8. Preguntas que Resolver Antes de Empezar el Desarrollo
-
-Estas preguntas determinan decisiones de arquitectura. Hay que responderlas antes de escribir codigo.
+## 9. Decisiones Confirmadas
 
 ### Tablet y pagos
 
-- [ ] Como se cobra en la tablet? (QR con link de pago, datafono externo Bluetooth tipo SumUp, lector integrado tipo Stripe Terminal, solo efectivo?)
-- [ ] La tablet sera Android, iPad o ambos?
-- [ ] Se incluye la tablet como hardware o el cliente pone la suya?
-- [ ] Necesita imprimir tickets? (impresora termica via Bluetooth/WiFi)
-- [ ] Necesita cajon de dinero?
+- [x] **Metodo de cobro:** Stripe Terminal con Tap to Pay inicialmente. Mas adelante, cuando el negocio funcione, integrar Stripe Reader S710. Solo disponible en Plan Premium.
+- [x] **Plataforma tablet:** Android e iPad. Solo Plan Premium.
+- [x] **Hardware incluido:** Si, se incluye tablet en el pack. Solo Plan Premium.
+- [x] **Impresora termica:** Si, incluida en el pack.
+- [x] **Cajon de dinero:** No.
 
 ### Modelo de negocio
 
-- [ ] Plan Premium: 250 o 300 EUR/mes?
-- [ ] Contratos mensuales sin permanencia o anuales con descuento?
-- [ ] Periodo de prueba gratuito? Cuanto tiempo?
-- [ ] Se cobra setup fee por el onboarding?
-- [ ] Que nivel de soporte por plan? (email, chat, telefono, prioritario?)
+- [x] **Plan Premium:** 300 EUR/mes. Anual: 3.400 EUR (ahorro de 200 EUR).
+- [x] **Contratos:** Permanencia anual. Primer mes de prueba gratuito.
+- [x] **Periodo de prueba:** 1 mes gratuito.
+- [x] **Setup / Onboarding:** Mixto. Se proporciona plantilla Excel + videos explicativos + manual para que el empresario introduzca sus datos el mismo. Si quiere que lo haga el equipo del SaaS, se cobra un plus aparte.
+- [x] **Soporte por plan:**
+  - Plan Basico: Chat web integrado en el software (sin horario garantizado).
+  - Plan Pro: WhatsApp Business standard con horario de atencion y comunicacion fluida.
+  - Plan Premium: WhatsApp Business VIP prioritario, incluidos fines de semana.
 
 ### Integraciones
 
-- [ ] Pasarela de pagos preferida? (Stripe, Redsys, ambas?)
-- [ ] Proveedor de WhatsApp Business API? (Twilio, 360dialog, otro?)
-- [ ] Que plataformas de resenas son prioritarias? (Google es la mas accesible via API. TripAdvisor y Booking son mas restrictivas.)
+- [x] **Pasarela de pagos:** Stripe integrado + Redsys (190 EUR + IVA aparte para conectar con el banco). Redsys solo en Plan Premium.
+- [ ] **Proveedor de WhatsApp Business API:** Pendiente de decidir (Twilio, 360dialog, otro).
+- [x] **Plataformas de resenas:** Empezar solo con API oficial de Google. Cuando haya volumen de ventas, anadir TripAdvisor y Booking mediante partnership oficial (no scraping). Solo se analizan las resenas del local que tiene contratado el plan, no las de la competencia.
 
 ### Negocio y legal
 
-- [ ] Empresa constituida (SL) o autonomo? Afecta a plazos de VeriFactu y responsabilidad legal.
-- [ ] Tiene experiencia directa en el sector hostelero?
-- [ ] Tiene contacto con restaurantes/hoteles para beta testing?
-- [ ] Va a registrar la propiedad intelectual del software?
+- [x] **Tipo de empresa:** SL (a constituir).
+- [x] **Experiencia en hosteleria:** Si.
+- [x] **Contactos para beta testing:** Si.
+- [x] **Registro de propiedad intelectual:** Si.
 
 ### Multi-tenancy
 
-- [ ] Cada restaurante/hotel tiene un solo local o puede tener varios? (franquicias, cadenas)
+- [x] **Varios locales:** Si, un cliente puede tener varios locales (cadenas, franquicias) con una extension a precio adicional.
 
 ### Roles y permisos
 
-- [ ] Que roles necesita el cliente? (dueno, gerente, camarero, barra, cocina, solo lectura, otros?)
-- [ ] Los roles disponibles dependen del plan contratado? (ej: Plan Basico solo dueno, Premium todos los roles)
-- [ ] El personal de cocina tiene acceso solo a su modulo o ve mas cosas?
-- [ ] El camarero/barra solo ve comandas o tambien metricas?
+- [x] **Roles confirmados:**
+  - Jefe / Dueno: Control total del software.
+  - Gerente: Control total del software.
+  - Cocinero: Acceso exclusivo al area de cocina. No puede ver nada mas. Solo Plan Premium.
+  - Sala / Barra: Acceso exclusivo a su area (comandas). No puede ver nada mas. Solo Plan Premium.
+- [x] En Plan Basico y Pro, solo el jefe/dueno y gerente tienen acceso.
 
 ### Modulo de cocina e inventario
 
-- [ ] Quien se encarga de meter los datos de inventario? (cocina, gerente, dueno?)
-- [ ] Solo se registran gramos por plato o tambien trazabilidad completa? (lotes, proveedor, fecha de entrada, caducidad)
-- [ ] Se necesita cumplir con la trazabilidad alimentaria legal? (Real Decreto 3484/2000, Ley 1/2025 de Desperdicio Alimentario)
-- [ ] Se controlan alergenos por plato?
-- [ ] Se registran mermas y desperdicio?
-- [ ] Se generan alertas automaticas? (stock bajo, caducidad proxima, consumo anormal)
+- [x] **Quien mete los datos:** El cocinero.
+- [x] **Nivel de detalle:** Trazabilidad completa: gramos por plato, fechas de compra, caducidad, mermas, comandas a realizar, productos a pedir segun lo que falte, proveedores. Lo mismo aplica al area de barra/sala.
+- [x] **Trazabilidad legal:** Si, se cumplira.
+- [x] **Alergenos:** Si.
+- [x] **Mermas y desperdicio:** Si.
+- [x] **Alertas automaticas:** Si.
 
 ### Camaras de vigilancia y perfilado de clientes
 
-- [ ] Quiere integrar camaras de vigilancia para analizar/perfilar clientes? Especificar exactamente que datos se quieren obtener (conteo de personas, genero, edad estimada, tiempo de estancia, zonas calientes, otro?)
-- [ ] OJO LEGAL: El perfilado biometrico/facial esta clasificado como **alto riesgo o prohibido** segun el AI Act de la UE, y el RGPD lo considera **categoria especial de datos**. Requiere asesoria legal obligatoria antes de plantearlo.
+- [x] **No.** No se integraran camaras ni perfilado biometrico.
+
+---
+
+## 10. Decisiones Pendientes
+
+- [x] **Proveedor de WhatsApp Business API:** Twilio. Ya se usa en otros proyectos, funciona bien y no es caro.
+- [ ] **Coste de IA en Plan Basico:** Ivan tiene dudas sobre si la auto-contestacion de resenas y la automatizacion de reservas con IA caben en el Plan Basico (50 EUR/mes) por coste de tokens de IA. Dependiendo del coste real, estas funcionalidades podrian moverse al Plan Pro.
+- [x] **ORM:** Drizzle (type-safe nativo, ligero, mejor para multi-tenant).
+- [x] **Tablet app:** React Native (obligado por Stripe Tap to Pay, que requiere SDK nativo).
+- [x] **Cola de tareas:** BullMQ + Redis (servidor propio, sin dependencia externa).
+- [x] **Proveedor de IA:** OpenAI (GPT) para texto (resenas, chatbot, ofertas, marketing). Freepik API para optimizacion de imagenes (Plan Pro). Video pendiente para Fase 2 (Runway, Synthesia u otro).
 
 ---
 
